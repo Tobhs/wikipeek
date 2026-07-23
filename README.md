@@ -1,4 +1,4 @@
-# ![](https://raw.githubusercontent.com/Tobhs/wikipeek/main/assets/brand.png) Wikipeek
+# ![](https://raw.githubusercontent.com/Tobhs/wikipeek/main/assets/mark.png) Wikipeek
 
 A Home Assistant custom integration (HACS-ready) that puts a **Wikipedia article
 on your dashboard** (an image, a title, and a summary) and **opens the full
@@ -38,19 +38,38 @@ Copy the `custom_components/wikipeek` folder into your Home Assistant
 
 ---
 
-## Configuration
+## Setup: choosing what to show
 
-When you add the integration you'll be asked for:
+Add it under **Settings → Devices & Services → Add Integration → Wikipeek**. A
+short form appears:
 
-| Field | Meaning |
-|---|---|
-| **Name** | Friendly name (also used for the entity id). |
-| **What to show** | Choose one or more: Featured / Random / Specific article / On this day. Several selected = it rotates through them. |
-| **Article title** | Only used when "Specific article" is selected (e.g. `Home Assistant`). |
-| **Language** | Wikipedia language code: `en`, `de`, `fr`, … |
-| **How often to change (s)** | How often it refreshes / advances to the next selected item (default 3600 s = 1 hour). |
+1. **Name** — a friendly name; it also becomes the entity id (e.g. `sensor.wikipeek`).
+2. **What to show** — a checklist. Tick **one or more** of:
+   - **Today's featured article** — Wikipedia's daily hand-picked article.
+   - **Random article** — a different random article each time it changes.
+   - **Specific article** — an article you name (fill in *Article title* below).
+   - **On this day** — a historical event from today's date.
 
-You can change any of these later via the integration's **Configure** button.
+   Tick **just one** to always show that kind. Tick **several** and the widget
+   **rotates** through them: each time it updates it advances to the next one you
+   selected (featured now, a random one next time, an "on this day" fact after
+   that, then back around).
+3. **Article title** — only needed if you ticked *Specific article*. Type the page
+   title as it appears on Wikipedia, e.g. `Home Assistant` or `Mount Everest`.
+4. **Language** — which Wikipedia edition to pull from: `en`, `de`, `fr`, `es`, …
+5. **How often to change** — seconds between updates. With one mode it's simply the
+   refresh rate; with several it's how often it advances to the next item. Default
+   is 3600 (1 hour).
+
+**Change any of this later:** Settings → Devices & Services → **Wikipeek → Configure**.
+
+### Want several independent tiles?
+
+One Wikipeek instance = one (optionally rotating) widget. To show, say, a
+*featured article* tile **and** a separate *random discovery* tile on the same
+dashboard, **add the integration twice** with different names. You'll get
+`sensor.wikipeek`, `sensor.wikipeek_2`, and so on — then point each card at its
+own entity (see the examples below).
 
 ---
 
@@ -89,20 +108,62 @@ If the card shows *"Custom element doesn't exist"*, add the resource manually:
 
 ### Using the card
 
+Add a card to your dashboard (**Edit dashboard → + Add Card → Manual**) with:
+
 ```yaml
 type: custom:wikipeek-card
 entity: sensor.wikipeek
 ```
 
+If you only have one Wikipeek instance you can even leave out `entity` — the card
+finds it automatically. Point `entity` at a specific sensor when you run several
+instances.
+
+The small chip in the card's top-right shows **which kind of article is currently
+displayed** (Featured article / Random / On this day / Article) — handy when a
+widget rotates through several.
+
 **Card options:**
 
 | Option | Default | Description |
 |---|---|---|
-| `entity` | *(auto-detect)* | The Wikipeek sensor to show. |
-| `title` | *(none)* | Optional card header above the article. |
-| `show_image` | `true` | Show the article thumbnail. |
-| `summary_lines` | `6` | Max lines of summary before it's clipped. |
+| `entity` | *(auto-detect)* | The Wikipeek sensor to show. Required if you have more than one instance. |
+| `title` | `Wikipeek` | Small header label shown top-left. Set your own, e.g. `Today on Wikipedia`. |
+| `show_image` | `true` | Show the article thumbnail. Set `false` for a text-only card. |
+| `summary_lines` | `4` | How many lines of the summary to show before it's clipped with `…`. |
 | `open_on_tap` | `true` | Open the full article in a new tab when the card is tapped. |
+
+**Examples**
+
+A card with your own header:
+
+```yaml
+type: custom:wikipeek-card
+entity: sensor.wikipeek
+title: Today on Wikipedia
+```
+
+Text-only, with a longer summary:
+
+```yaml
+type: custom:wikipeek-card
+entity: sensor.wikipeek
+show_image: false
+summary_lines: 8
+```
+
+Two tiles side by side from two separate instances (a featured one and a random one):
+
+```yaml
+type: horizontal-stack
+cards:
+  - type: custom:wikipeek-card
+    entity: sensor.wikipeek
+    title: Featured
+  - type: custom:wikipeek-card
+    entity: sensor.wikipeek_2
+    title: Random pick
+```
 
 ### Prefer a built-in card?
 
