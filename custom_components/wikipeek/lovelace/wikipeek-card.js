@@ -1,10 +1,10 @@
 /**
  * Wikipeek - custom Lovelace card
- * Shows a Wikipedia article (image, title, summary) and opens it on tap.
+ * Shows a Wikipedia article (thumbnail, title, summary) and opens it on tap.
  * Dependency-free custom element; works when added as a dashboard resource.
  */
 
-const CARD_VERSION = "1.0.0";
+const CARD_VERSION = "1.0.1";
 
 const ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 function esc(value) {
@@ -15,13 +15,20 @@ function httpsUrl(value) {
   return typeof value === "string" && value.startsWith("https://") ? value : null;
 }
 
+const MODE_LABELS = {
+  featured: "Featured article",
+  random: "Random",
+  article: "Article",
+  on_this_day: "On this day",
+};
+
 class WikipeekCard extends HTMLElement {
   setConfig(config) {
     this._config = {
       entity: config.entity || null,
       title: config.title || "",
       show_image: config.show_image !== false,
-      summary_lines: Number(config.summary_lines) > 0 ? Number(config.summary_lines) : 6,
+      summary_lines: Number(config.summary_lines) > 0 ? Number(config.summary_lines) : 4,
       open_on_tap: config.open_on_tap !== false,
     };
     if (!this._built) {
@@ -36,7 +43,7 @@ class WikipeekCard extends HTMLElement {
   }
 
   getCardSize() {
-    return 4;
+    return 3;
   }
 
   static getStubConfig() {
@@ -45,7 +52,6 @@ class WikipeekCard extends HTMLElement {
 
   _entityId() {
     if (this._config.entity) return this._config.entity;
-    // Auto-detect: first sensor whose attribution mentions Wikipedia.
     const states = this._hass ? this._hass.states : {};
     for (const id of Object.keys(states)) {
       if (!id.startsWith("sensor.")) continue;
@@ -68,70 +74,87 @@ class WikipeekCard extends HTMLElement {
     }
 
     const a = stateObj.attributes || {};
-    const title = esc(this._config.title || stateObj.state);
+    const title = esc(stateObj.state);
     const desc = esc(a.description || "");
     const summary = esc(a.summary || "");
     const url = httpsUrl(a.url);
     const image = this._config.show_image ? httpsUrl(a.image) : null;
+    const modeLabel = esc(MODE_LABELS[a.mode] || "Wikipedia");
     const clickable = this._config.open_on_tap && url;
 
-    const cover = image
-      ? `<div class="cover"><img src="${esc(image)}" alt="" loading="lazy"></div>`
+    const thumb = image
+      ? `<img class="thumb" src="${esc(image)}" alt="" loading="lazy">`
       : "";
-    const header = this._config.title
-      ? `<div class="card-header">${title}</div>`
-      : "";
-    const footer = url
-      ? `<div class="footer">Read on Wikipedia &nbsp;&rarr;</div>`
-      : "";
+    const headTitle = this._config.title
+      ? `<span class="htitle">${esc(this._config.title)}</span>`
+      : `<span class="htitle">Wikipeek</span>`;
 
     this.shadowRoot.innerHTML = `
       <style>${this._styles()}</style>
       <ha-card class="${clickable ? "clickable" : ""}">
-        ${header}
-        ${cover}
-        <div class="body">
-          <div class="title">${this._config.title ? esc(stateObj.state) : title}</div>
-          ${desc ? `<div class="desc">${desc}</div>` : ""}
-          ${summary ? `<div class="summary">${summary}</div>` : ""}
-          ${footer}
+        <div class="head">
+          ${headTitle}
+          <span class="chip">${modeLabel}</span>
         </div>
+        <div class="main">
+          ${thumb}
+          <div class="text">
+            <div class="title">${title}</div>
+            ${desc ? `<div class="desc">${desc}</div>` : ""}
+          </div>
+        </div>
+        ${summary ? `<div class="summary">${summary}</div>` : ""}
+        ${url ? `<div class="footer">Read on Wikipedia &nbsp;&rarr;</div>` : ""}
       </ha-card>`;
 
     if (clickable) {
-      const card = this.shadowRoot.querySelector("ha-card");
-      card.addEventListener("click", () => window.open(url, "_blank", "noopener"));
+      this.shadowRoot
+        .querySelector("ha-card")
+        .addEventListener("click", () => window.open(url, "_blank", "noopener"));
     }
   }
 
   _styles() {
     return `
-      ha-card { overflow: hidden; }
+      ha-card { overflow: hidden; padding-bottom: 12px; }
       ha-card.clickable { cursor: pointer; }
       ha-card.clickable:hover { background: var(--secondary-background-color); }
-      .card-header {
-        padding: 16px 16px 0; font-size: 1.1rem; font-weight: 500;
+      .head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 16px 4px;
+      }
+      .htitle {
+        font-size: 1.05rem; font-weight: 500;
         color: var(--ha-card-header-color, var(--primary-text-color));
       }
-      .cover { width: 100%; max-height: 190px; overflow: hidden; }
-      .cover img { width: 100%; height: 190px; object-fit: cover; display: block; }
-      .body { padding: 16px; }
+      .chip {
+        font-size: 0.7rem; font-weight: 600; letter-spacing: 0.03em;
+        padding: 3px 10px; border-radius: 12px;
+        background: var(--secondary-background-color); color: var(--primary-color);
+        white-space: nowrap;
+      }
+      .main { display: flex; gap: 14px; align-items: flex-start; padding: 8px 16px 0; }
+      .thumb {
+        flex: none; width: 92px; height: 92px; object-fit: cover;
+        border-radius: 10px; background: var(--secondary-background-color);
+      }
+      .text { min-width: 0; }
       .title {
-        font-size: 1.3rem; font-weight: 700; line-height: 1.25;
+        font-size: 1.25rem; font-weight: 700; line-height: 1.2;
         color: var(--primary-text-color);
       }
       .desc {
-        margin-top: 2px; font-size: 0.85rem; font-style: italic;
+        margin-top: 3px; font-size: 0.85rem; font-style: italic;
         color: var(--secondary-text-color);
       }
       .summary {
-        margin-top: 10px; font-size: 0.92rem; line-height: 1.5;
+        margin: 12px 16px 0; font-size: 0.9rem; line-height: 1.5;
         color: var(--primary-text-color);
         display: -webkit-box; -webkit-box-orient: vertical;
         -webkit-line-clamp: ${this._config.summary_lines}; overflow: hidden;
       }
       .footer {
-        margin-top: 12px; font-size: 0.85rem; font-weight: 600;
+        margin: 12px 16px 0; font-size: 0.85rem; font-weight: 600;
         color: var(--primary-color);
       }
       .empty { padding: 24px 16px; text-align: center; color: var(--secondary-text-color); }
@@ -146,7 +169,7 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   type: "wikipeek-card",
   name: "Wikipeek Card",
-  description: "Shows a Wikipedia article summary with image; opens the article on tap.",
+  description: "Shows a Wikipedia article summary with thumbnail; opens the article on tap.",
   preview: false,
 });
 
