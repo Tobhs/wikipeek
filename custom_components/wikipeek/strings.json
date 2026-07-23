@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wikipeek",
+        "description": "Show a Wikipedia article on your dashboard. Pick what it should display.",
+        "data": {
+          "name": "Name",
+          "mode": "What to show",
+          "article": "Article title (only for 'Specific article')",
+          "language": "Wikipedia language code (e.g. en, de, fr)",
+          "scan_interval": "Update interval (seconds)"
+        }
+      }
+    },
+    "error": {
+      "article_required": "Enter an article title when using the 'Specific article' mode."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wikipeek options",
+        "data": {
+          "mode": "What to show",
+          "article": "Article title (only for 'Specific article')",
+          "language": "Wikipedia language code (e.g. en, de, fr)",
+          "scan_interval": "Update interval (seconds)"
+        }
+      }
+    },
+    "error": {
+      "article_required": "Enter an article title when using the 'Specific article' mode."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "featured": "Today's featured article",
+        "random": "Random article",
+        "article": "Specific article",
+        "on_this_day": "On this day (history)"
+      }
+    }
+  }
+}

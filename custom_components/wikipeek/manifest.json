@@ -1,0 +1,14 @@
+{
+  "domain": "wikipeek",
+  "name": "Wikipeek",
+  "after_dependencies": ["lovelace"],
+  "codeowners": ["@Tobhs"],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "documentation": "https://github.com/Tobhs/wikipeek",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Tobhs/wikipeek/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
