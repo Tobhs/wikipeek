@@ -5,7 +5,7 @@ on your dashboard** (an image, a title, and a summary) and **opens the full
 article when you tap it**. Like a little "peek at Wikipedia" widget for your wall
 tablet or phone.
 
-![Wikipeek card, light theme](https://raw.githubusercontent.com/Tobhs/wikipeek/main/assets/preview-light.png) ![Wikipeek card, dark theme](https://raw.githubusercontent.com/Tobhs/wikipeek/main/assets/preview-dark.png)
+![Wikipeek card, light theme](https://raw.githubusercontent.com/Tobhs/wikipeek/main/assets/preview-light.png)       ![Wikipeek card, dark theme](https://raw.githubusercontent.com/Tobhs/wikipeek/main/assets/preview-dark.png)
 
 You choose what it shows:
 
