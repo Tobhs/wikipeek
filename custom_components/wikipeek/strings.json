@@ -6,14 +6,15 @@
         "description": "Show a Wikipedia article on your dashboard. Pick what it should display.",
         "data": {
           "name": "Name",
-          "mode": "What to show",
+          "modes": "What to show (choose one or more)",
           "article": "Article title (only for 'Specific article')",
           "language": "Wikipedia language code (e.g. en, de, fr)",
-          "scan_interval": "Update interval (seconds)"
+          "scan_interval": "How often to change (seconds)"
         }
       }
     },
     "error": {
+      "mode_required": "Choose at least one thing to show.",
       "article_required": "Enter an article title when using the 'Specific article' mode."
     }
   },
@@ -22,14 +23,15 @@
       "init": {
         "title": "Wikipeek options",
         "data": {
-          "mode": "What to show",
+          "modes": "What to show (choose one or more)",
           "article": "Article title (only for 'Specific article')",
           "language": "Wikipedia language code (e.g. en, de, fr)",
-          "scan_interval": "Update interval (seconds)"
+          "scan_interval": "How often to change (seconds)"
         }
       }
     },
     "error": {
+      "mode_required": "Choose at least one thing to show.",
       "article_required": "Enter an article title when using the 'Specific article' mode."
     }
   },

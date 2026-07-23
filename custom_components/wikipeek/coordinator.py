@@ -18,9 +18,10 @@ from .const import (
     CONF_ARTICLE,
     CONF_LANGUAGE,
     CONF_MODE,
+    CONF_MODES,
     CONF_SCAN_INTERVAL,
     DEFAULT_LANGUAGE,
-    DEFAULT_MODE,
+    DEFAULT_MODES,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     MAX_DESC_LEN,
@@ -68,12 +69,20 @@ class WikipeekCoordinator(DataUpdateCoordinator):
         self.entry = entry
         opts = {**entry.data, **entry.options}
         self.language = _safe_lang(opts.get(CONF_LANGUAGE, DEFAULT_LANGUAGE))
-        self.mode = opts.get(CONF_MODE, DEFAULT_MODE)
+        # Enabled modes (migrate from the old single-mode key). We rotate through
+        # them, one per update, so the widget cycles through everything selected.
+        modes = opts.get(CONF_MODES)
+        if not modes:
+            single = opts.get(CONF_MODE)
+            modes = [single] if single else list(DEFAULT_MODES)
+        self.modes = [m for m in modes if m] or list(DEFAULT_MODES)
         self.article = (opts.get(CONF_ARTICLE) or "").strip()
         interval = int(opts.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
 
         self._session = async_get_clientsession(hass)
         self._base = REST_BASE.format(lang=self.language)
+        self._index = 0
+        self._current_mode = self.modes[0]
 
         super().__init__(
             hass,
@@ -96,11 +105,16 @@ class WikipeekCoordinator(DataUpdateCoordinator):
             raise UpdateFailed(f"Request failed: {err}") from err
 
     async def _async_update_data(self) -> dict:
-        if self.mode == MODE_RANDOM:
+        # Rotate to the next enabled mode each update.
+        mode = self.modes[self._index % len(self.modes)]
+        self._index += 1
+        self._current_mode = mode
+
+        if mode == MODE_RANDOM:
             return await self._fetch_random()
-        if self.mode == MODE_ARTICLE:
+        if mode == MODE_ARTICLE:
             return await self._fetch_article()
-        if self.mode == MODE_ON_THIS_DAY:
+        if mode == MODE_ON_THIS_DAY:
             return await self._fetch_on_this_day()
         return await self._fetch_featured()
 
@@ -150,7 +164,7 @@ class WikipeekCoordinator(DataUpdateCoordinator):
         text = _clean(event.get("text"), MAX_SUMMARY_LEN) or ""
         title = f"{year}: {text}" if year else text
         return {
-            "mode": self.mode,
+            "mode": self._current_mode,
             "language": self.language,
             "title": _clean(title, MAX_TITLE_LEN),
             "summary": text,
@@ -180,7 +194,7 @@ class WikipeekCoordinator(DataUpdateCoordinator):
         desktop = (urls or {}).get("desktop") if isinstance(urls, dict) else {}
         url = _safe_https((desktop or {}).get("page"))
         return {
-            "mode": self.mode,
+            "mode": self._current_mode,
             "language": self.language,
             "title": title,
             "summary": _clean(summary.get("extract"), MAX_SUMMARY_LEN),

@@ -14,9 +14,10 @@ from .const import (
     CONF_ARTICLE,
     CONF_LANGUAGE,
     CONF_MODE,
+    CONF_MODES,
     CONF_SCAN_INTERVAL,
     DEFAULT_LANGUAGE,
-    DEFAULT_MODE,
+    DEFAULT_MODES,
     DEFAULT_NAME,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -27,12 +28,13 @@ from .const import (
 )
 
 
-def _mode_selector() -> selector.SelectSelector:
+def _modes_selector() -> selector.SelectSelector:
     return selector.SelectSelector(
         selector.SelectSelectorConfig(
             options=MODES,
             translation_key="mode",
-            mode=selector.SelectSelectorMode.DROPDOWN,
+            multiple=True,
+            mode=selector.SelectSelectorMode.LIST,
         )
     )
 
@@ -43,12 +45,21 @@ def _interval_selector() -> Any:
     )
 
 
+def _current_modes(opts: dict[str, Any]) -> list[str]:
+    """Read the enabled modes, migrating from the old single-mode key."""
+    modes = opts.get(CONF_MODES)
+    if not modes:
+        single = opts.get(CONF_MODE)
+        modes = [single] if single else list(DEFAULT_MODES)
+    return modes
+
+
 def _validate(user_input: dict[str, Any]) -> dict[str, str]:
-    """Return a dict of errors (empty if valid)."""
     errors: dict[str, str] = {}
-    if user_input[CONF_MODE] == MODE_ARTICLE and not (
-        user_input.get(CONF_ARTICLE) or ""
-    ).strip():
+    modes = user_input.get(CONF_MODES) or []
+    if not modes:
+        errors[CONF_MODES] = "mode_required"
+    elif MODE_ARTICLE in modes and not (user_input.get(CONF_ARTICLE) or "").strip():
         errors[CONF_ARTICLE] = "article_required"
     return errors
 
@@ -73,7 +84,9 @@ class WikipeekConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_NAME, default=DEFAULT_NAME): str,
-                vol.Required(CONF_MODE, default=DEFAULT_MODE): _mode_selector(),
+                vol.Required(
+                    CONF_MODES, default=list(DEFAULT_MODES)
+                ): _modes_selector(),
                 vol.Optional(CONF_ARTICLE, default=""): str,
                 vol.Required(CONF_LANGUAGE, default=DEFAULT_LANGUAGE): str,
                 vol.Required(
@@ -94,7 +107,7 @@ class WikipeekConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class WikipeekOptionsFlow(config_entries.OptionsFlow):
-    """Edit mode, article, language and interval after setup."""
+    """Edit modes, article, language and interval after setup."""
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         self._entry = config_entry
@@ -114,8 +127,8 @@ class WikipeekOptionsFlow(config_entries.OptionsFlow):
         schema = vol.Schema(
             {
                 vol.Required(
-                    CONF_MODE, default=opts.get(CONF_MODE, DEFAULT_MODE)
-                ): _mode_selector(),
+                    CONF_MODES, default=_current_modes(opts)
+                ): _modes_selector(),
                 vol.Optional(
                     CONF_ARTICLE, default=opts.get(CONF_ARTICLE, "")
                 ): str,

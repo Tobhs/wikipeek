@@ -7,7 +7,8 @@ DEFAULT_NAME = "Wikipeek"
 
 # Configuration keys
 CONF_LANGUAGE = "language"
-CONF_MODE = "mode"
+CONF_MODE = "mode"  # legacy single-mode key (migrated to CONF_MODES)
+CONF_MODES = "modes"
 CONF_ARTICLE = "article"
 CONF_SCAN_INTERVAL = "scan_interval"
 
@@ -20,6 +21,7 @@ MODES = [MODE_FEATURED, MODE_RANDOM, MODE_ARTICLE, MODE_ON_THIS_DAY]
 
 # Defaults / limits
 DEFAULT_MODE = MODE_FEATURED
+DEFAULT_MODES = [MODE_FEATURED]
 DEFAULT_LANGUAGE = "en"
 DEFAULT_SCAN_INTERVAL = 3600  # seconds (1 hour)
 MIN_SCAN_INTERVAL = 60

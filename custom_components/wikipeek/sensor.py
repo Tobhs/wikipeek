@@ -62,6 +62,7 @@ class WikipeekSensor(CoordinatorEntity[WikipeekCoordinator], SensorEntity):
             "url": data.get("url"),
             "image": data.get("image"),
             "mode": data.get("mode"),
+            "modes": self.coordinator.modes,
             "language": data.get("language"),
         }
         if data.get("year") is not None:

@@ -1,4 +1,6 @@
-# 🔍 Wikipeek
+![Wikipeek](https://raw.githubusercontent.com/Tobhs/wikipeek/main/assets/logo.png)
+
+# Wikipeek
 
 A Home Assistant custom integration (HACS-ready) that puts a **Wikipedia article
 on your dashboard** (an image, a title, and a summary) and **opens the full
@@ -17,6 +19,10 @@ You choose what it shows:
 | **Random article** | A fresh random article on each update; great for discovery. |
 | **Specific article** | An article you name (e.g. a topic you care about). |
 | **On this day** | A historical event that happened on today's date. |
+
+Pick **one, several, or all** of these. If you select more than one, the widget
+**rotates through them** on your chosen interval (e.g. today's featured article,
+then a random one next time, then an "on this day" fact, and so on).
 
 All content comes from the **Wikipedia REST API: free, public, open, no API key,
 nothing to pay**. Text is available under CC BY-SA.
@@ -43,10 +49,10 @@ When you add the integration you'll be asked for:
 | Field | Meaning |
 |---|---|
 | **Name** | Friendly name (also used for the entity id). |
-| **What to show** | Featured / Random / Specific article / On this day. |
-| **Article title** | Only used for "Specific article" (e.g. `Home Assistant`). |
+| **What to show** | Choose one or more: Featured / Random / Specific article / On this day. Several selected = it rotates through them. |
+| **Article title** | Only used when "Specific article" is selected (e.g. `Home Assistant`). |
 | **Language** | Wikipedia language code: `en`, `de`, `fr`, … |
-| **Update interval (s)** | How often to refresh (default 3600 s = 1 hour). |
+| **How often to change (s)** | How often it refreshes / advances to the next selected item (default 3600 s = 1 hour). |
 
 You can change any of these later via the integration's **Configure** button.
 
@@ -67,7 +73,9 @@ Attributes:
 | `description` | Short one-line description |
 | `url` | Link to the full article (used for tap-to-open) |
 | `image` | Thumbnail image URL |
-| `mode` / `language` | The configured mode and language |
+| `mode` | The item currently shown (rotates when several are selected) |
+| `modes` | All enabled items |
+| `language` | Wikipedia language code |
 | `year` | The year (only in "On this day" mode) |
 
 ---
