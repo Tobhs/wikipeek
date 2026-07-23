@@ -1,20 +1,24 @@
 # 🔍 Wikipeek
 
 A Home Assistant custom integration (HACS-ready) that puts a **Wikipedia article
-on your dashboard** — an image, a title, and a summary — and **opens the full
+on your dashboard** (an image, a title, and a summary) and **opens the full
 article when you tap it**. Like a little "peek at Wikipedia" widget for your wall
 tablet or phone.
+
+![Wikipeek card, light theme](https://raw.githubusercontent.com/Tobhs/wikipeek/main/assets/card-light.png)
+
+![Wikipeek card, dark theme](https://raw.githubusercontent.com/Tobhs/wikipeek/main/assets/card-dark.png)
 
 You choose what it shows:
 
 | Mode | What you get |
 |---|---|
 | **Today's featured article** | Wikipedia's daily hand-picked article. A new one every day. |
-| **Random article** | A fresh random article on each update — great for discovery. |
+| **Random article** | A fresh random article on each update; great for discovery. |
 | **Specific article** | An article you name (e.g. a topic you care about). |
 | **On this day** | A historical event that happened on today's date. |
 
-All content comes from the **Wikipedia REST API — free, public, open, no API key,
+All content comes from the **Wikipedia REST API: free, public, open, no API key,
 nothing to pay**. Text is available under CC BY-SA.
 
 ---
@@ -99,7 +103,7 @@ entity: sensor.wikipeek
 ### Prefer a built-in card?
 
 Because the thumbnail is exposed as `entity_picture`, a standard
-**Entities** or **Glance** card shows the image and title too — but the custom
+**Entities** or **Glance** card shows the image and title too, but the custom
 card gives you the summary and tap-to-open.
 
 ---
