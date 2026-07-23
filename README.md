@@ -43,21 +43,21 @@ Copy the `custom_components/wikipeek` folder into your Home Assistant
 Add it under **Settings → Devices & Services → Add Integration → Wikipeek**. A
 short form appears:
 
-1. **Name** — a friendly name; it also becomes the entity id (e.g. `sensor.wikipeek`).
-2. **What to show** — a checklist. Tick **one or more** of:
-   - **Today's featured article** — Wikipedia's daily hand-picked article.
-   - **Random article** — a different random article each time it changes.
-   - **Specific article** — an article you name (fill in *Article title* below).
-   - **On this day** — a historical event from today's date.
+1. **Name**: a friendly name; it also becomes the entity id (e.g. `sensor.wikipeek`).
+2. **What to show**: a checklist. Tick **one or more** of:
+   - **Today's featured article**: Wikipedia's daily hand-picked article.
+   - **Random article**: a different random article each time it changes.
+   - **Specific article**: an article you name (fill in *Article title* below).
+   - **On this day**: a historical event from today's date.
 
    Tick **just one** to always show that kind. Tick **several** and the widget
    **rotates** through them: each time it updates it advances to the next one you
    selected (featured now, a random one next time, an "on this day" fact after
    that, then back around).
-3. **Article title** — only needed if you ticked *Specific article*. Type the page
+3. **Article title**: only needed if you ticked *Specific article*. Type the page
    title as it appears on Wikipedia, e.g. `Home Assistant` or `Mount Everest`.
-4. **Language** — which Wikipedia edition to pull from: `en`, `de`, `fr`, `es`, …
-5. **How often to change** — seconds between updates. With one mode it's simply the
+4. **Language**: which Wikipedia edition to pull from: `en`, `de`, `fr`, `es`, …
+5. **How often to change**: seconds between updates. With one mode it's simply the
    refresh rate; with several it's how often it advances to the next item. Default
    is 3600 (1 hour).
 
@@ -68,7 +68,7 @@ short form appears:
 One Wikipeek instance = one (optionally rotating) widget. To show, say, a
 *featured article* tile **and** a separate *random discovery* tile on the same
 dashboard, **add the integration twice** with different names. You'll get
-`sensor.wikipeek`, `sensor.wikipeek_2`, and so on — then point each card at its
+`sensor.wikipeek`, `sensor.wikipeek_2`, and so on, then point each card at its
 own entity (see the examples below).
 
 ---
@@ -115,12 +115,12 @@ type: custom:wikipeek-card
 entity: sensor.wikipeek
 ```
 
-If you only have one Wikipeek instance you can even leave out `entity` — the card
+If you only have one Wikipeek instance you can even leave out `entity`; the card
 finds it automatically. Point `entity` at a specific sensor when you run several
 instances.
 
 The small chip in the card's top-right shows **which kind of article is currently
-displayed** (Featured article / Random / On this day / Article) — handy when a
+displayed** (Featured article / Random / On this day / Article), handy when a
 widget rotates through several.
 
 **Card options:**
