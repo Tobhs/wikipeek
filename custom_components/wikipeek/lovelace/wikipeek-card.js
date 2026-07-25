@@ -4,7 +4,7 @@
  * Dependency-free custom element; works when added as a dashboard resource.
  */
 
-const CARD_VERSION = "1.0.1";
+const CARD_VERSION = "1.1.0";
 
 const ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 function esc(value) {
@@ -28,7 +28,11 @@ class WikipeekCard extends HTMLElement {
       entity: config.entity || null,
       title: config.title || "",
       show_image: config.show_image !== false,
-      summary_lines: Number(config.summary_lines) > 0 ? Number(config.summary_lines) : 4,
+      summary_lines:
+        Number.isFinite(Number(config.summary_lines)) &&
+        Number(config.summary_lines) >= 0
+          ? Number(config.summary_lines)
+          : 4,
       open_on_tap: config.open_on_tap !== false,
     };
     if (!this._built) {
@@ -46,21 +50,27 @@ class WikipeekCard extends HTMLElement {
     return 3;
   }
 
-  static getStubConfig() {
-    return { entity: "sensor.wikipeek" };
+  static getStubConfig(hass) {
+    const found = WikipeekCard._detect(hass);
+    return { entity: found[0] || "sensor.wikipeek" };
+  }
+
+  static getConfigElement() {
+    return document.createElement("wikipeek-card-editor");
+  }
+
+  static _detect(hass) {
+    const states = hass ? hass.states : {};
+    return Object.keys(states).filter((id) => {
+      if (!id.startsWith("sensor.")) return false;
+      const a = states[id].attributes || {};
+      return typeof a.attribution === "string" && a.attribution.includes("Wikipedia");
+    });
   }
 
   _entityId() {
     if (this._config.entity) return this._config.entity;
-    const states = this._hass ? this._hass.states : {};
-    for (const id of Object.keys(states)) {
-      if (!id.startsWith("sensor.")) continue;
-      const a = states[id].attributes || {};
-      if (typeof a.attribution === "string" && a.attribution.includes("Wikipedia")) {
-        return id;
-      }
-    }
-    return "sensor.wikipeek";
+    return WikipeekCard._detect(this._hass)[0] || "sensor.wikipeek";
   }
 
   _render() {
@@ -150,8 +160,12 @@ class WikipeekCard extends HTMLElement {
       .summary {
         margin: 12px 16px 0; font-size: 0.9rem; line-height: 1.5;
         color: var(--primary-text-color);
-        display: -webkit-box; -webkit-box-orient: vertical;
-        -webkit-line-clamp: ${this._config.summary_lines}; overflow: hidden;
+        ${
+          this._config.summary_lines > 0
+            ? `display: -webkit-box; -webkit-box-orient: vertical;
+               -webkit-line-clamp: ${this._config.summary_lines}; overflow: hidden;`
+            : ""
+        }
       }
       .footer {
         margin: 12px 16px 0; font-size: 0.85rem; font-weight: 600;
@@ -164,6 +178,59 @@ class WikipeekCard extends HTMLElement {
 }
 
 customElements.define("wikipeek-card", WikipeekCard);
+
+// --- Visual editor (entity dropdown + options) ---
+const WP_SCHEMA = [
+  { name: "entity", required: true, selector: { entity: { filter: { integration: "wikipeek" } } } },
+  { name: "title", selector: { text: {} } },
+  {
+    type: "grid",
+    schema: [
+      { name: "show_image", selector: { boolean: {} } },
+      { name: "open_on_tap", selector: { boolean: {} } },
+    ],
+  },
+  { name: "summary_lines", selector: { number: { min: 0, max: 20, mode: "box" } } },
+];
+const WP_LABELS = {
+  entity: "Wikipeek sensor",
+  title: "Header (optional)",
+  show_image: "Show image",
+  open_on_tap: "Open on tap",
+  summary_lines: "Summary lines (0 = show all)",
+};
+
+class WikipeekCardEditor extends HTMLElement {
+  setConfig(config) {
+    this._config = config || {};
+    this._update();
+  }
+  set hass(hass) {
+    this._hass = hass;
+    this._update();
+  }
+  _update() {
+    if (!this._hass || !this._config) return;
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.computeLabel = (s) => WP_LABELS[s.name] || s.name;
+      this._form.addEventListener("value-changed", (ev) => {
+        this.dispatchEvent(
+          new CustomEvent("config-changed", {
+            detail: { config: ev.detail.value },
+            bubbles: true,
+            composed: true,
+          })
+        );
+      });
+      this.appendChild(this._form);
+    }
+    this._form.hass = this._hass;
+    this._form.schema = WP_SCHEMA;
+    this._form.data = { show_image: true, open_on_tap: true, summary_lines: 4, ...this._config };
+  }
+}
+customElements.define("wikipeek-card-editor", WikipeekCardEditor);
 
 window.customCards = window.customCards || [];
 window.customCards.push({

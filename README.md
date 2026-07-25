@@ -108,7 +108,8 @@ If the card shows *"Custom element doesn't exist"*, add the resource manually:
 
 ### Using the card
 
-Add a card to your dashboard (**Edit dashboard → + Add Card → Manual**) with:
+Add it from **Edit dashboard → + Add Card → Wikipeek Card**. It has a **visual
+editor**: pick your Wikipeek sensor from the dropdown and set the options. As YAML:
 
 ```yaml
 type: custom:wikipeek-card
@@ -130,7 +131,7 @@ widget rotates through several.
 | `entity` | *(auto-detect)* | The Wikipeek sensor to show. Required if you have more than one instance. |
 | `title` | `Wikipeek` | Small header label shown top-left. Set your own, e.g. `Today on Wikipedia`. |
 | `show_image` | `true` | Show the article thumbnail. Set `false` for a text-only card. |
-| `summary_lines` | `4` | How many lines of the summary to show before it's clipped with `…`. |
+| `summary_lines` | `4` | How many lines of the summary to show before it's clipped. Set `0` to show the whole summary. Note: Wikipedia's summaries are short (often one or two sentences), so on short articles raising this changes nothing because there is nothing more to show. |
 | `open_on_tap` | `true` | Open the full article in a new tab when the card is tapped. |
 
 **Examples**
